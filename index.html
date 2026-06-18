@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STR Purchase Dashboard · BNB Investor Academy</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy:#1E3A8A; --blue:#2563EB; --indigo:#4F46E5;
+  --green:#059669; --amber:#D97706; --red:#DC2626; --cyan:#0891B2;
+  --low:#EF4444; --mid:#2563EB; --high:#059669;
+  --bg:#F1F5F9; --card:#fff; --border:#E2E8F0;
+  --text:#0F172A; --muted:#64748B;
+  --l-blue:#EFF6FF; --l-green:#F0FDF4; --l-red:#FEF2F2;
+  --l-amber:#FFFBEB; --l-purple:#EEF2FF; --l-gray:#F8FAFC;
+  --input-bg:#FFF9C4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+
+/* ── Header ── */
+.hdr{background:linear-gradient(135deg,#0F172A 0%,var(--navy) 100%);
+  color:#fff;padding:14px 24px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.hdr-brand{display:flex;align-items:center;gap:12px}
+.hdr-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--blue),var(--cyan));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.hdr h1{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.hdr p{font-size:10px;color:#93C5FD;margin-top:1px}
+.hdr-btns{display:flex;gap:8px;flex-shrink:0}
+.btn{padding:7px 14px;border-radius:8px;font-size:11px;font-weight:600;
+  cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.btn-ghost:hover{background:rgba(255,255,255,.2)}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+
+/* ── Legend bar ── */
+.legend{background:#FFFBEB;border-bottom:1px solid #FDE68A;padding:7px 24px;
+  font-size:10px;color:#78716C;display:flex;gap:20px;align-items:center}
+
+/* ── Page wrapper ── */
+.page{max-width:1400px;margin:0 auto;padding:20px 20px 40px}
+
+/* ── Section cards ── */
+.card{background:var(--card);border-radius:14px;border:1px solid var(--border);
+  box-shadow:0 1px 4px rgba(0,0,0,.05);overflow:hidden;margin-bottom:16px}
+.card-hdr{display:flex;align-items:center;gap:8px;padding:12px 16px 10px;
+  border-bottom:1px solid var(--border)}
+.card-hdr .icon{font-size:14px}
+.card-hdr h3{font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--muted)}
+.card-body{padding:16px}
+.card-accent-blue{border-top:3px solid var(--blue)}
+.card-accent-green{border-top:3px solid var(--green)}
+.card-accent-amber{border-top:3px solid var(--amber)}
+.card-accent-indigo{border-top:3px solid var(--indigo)}
+.card-accent-navy{border-top:3px solid var(--navy)}
+
+/* ── 2-col grid ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.grid-7{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+
+/* ── Form fields ── */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.field input[type=text],.field input[type=number]{
+  width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:8px;
+  font-size:12px;color:var(--text);background:#fff;outline:none;
+  transition:border .15s,box-shadow .15s}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #DBEAFE}
+.field .hint{font-size:10px;color:var(--muted);font-style:italic}
+
+/* ── Sliders ── */
+.slider-wrap{margin-bottom:12px}
+.slider-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.slider-top label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.slider-top .val{font-size:13px;font-weight:700;color:var(--blue)}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:4px;
+  outline:none;cursor:pointer;background:var(--border)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;
+  border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 1px 4px rgba(37,99,235,.4)}
+.slider-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px}
+
+/* ── Loan type tabs ── */
+.loan-tabs{display:flex;gap:4px;background:#F1F5F9;padding:4px;border-radius:10px;margin-bottom:14px}
+.loan-tab{flex:1;padding:5px 4px;text-align:center;border-radius:7px;font-size:10px;
+  font-weight:600;cursor:pointer;border:none;background:none;color:var(--muted);transition:all .15s}
+.loan-tab.active{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* ── Calc rows ── */
+.calc-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  background:var(--l-gray);border-radius:10px;padding:10px;margin-top:10px}
+.calc-item{text-align:center}
+.calc-item .cl{font-size:9px;color:var(--muted)}
+.calc-item .cv{font-size:12px;font-weight:700;color:var(--text)}
+.calc-item .cv.blue{color:var(--blue)}
+
+/* ── Scenario revenue preview ── */
+.scen-prev{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.scen-box{text-align:center;padding:10px 6px;border-radius:10px;border:1.5px solid}
+.scen-box .s-badge{font-size:9px;font-weight:700;margin-bottom:4px}
+.scen-box .s-occ{font-size:10px;color:var(--muted)}
+.scen-box .s-rev{font-size:13px;font-weight:700;color:var(--text);margin-top:2px}
+.scen-box .s-mo{font-size:10px;color:var(--muted)}
+
+/* ── Rule 15 banner ── */
+.rule15{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;
+  font-size:11px;font-weight:500;margin-top:10px;border:1.5px solid}
+.rule15.pass{background:var(--l-green);border-color:#BBF7D0;color:#065F46}
+.rule15.fail{background:var(--l-red);border-color:#FECACA;color:#991B1B}
+
+/* ── Total money invested bar ── */
+.invest-bar{display:flex;justify-content:space-between;align-items:center;
+  background:var(--navy);color:#fff;border-radius:10px;padding:12px 16px;margin-top:10px}
+.invest-bar .ib-label{font-size:11px;font-weight:600}
+.invest-bar .ib-value{font-size:17px;font-weight:800;color:#93C5FD}
+
+/* ── Expense grid ── */
+.exp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:1100px){.exp-grid{grid-template-columns:repeat(4,1fr)}}
+.exp-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  background:var(--l-gray);border-radius:10px;padding:10px}
+.exp-tot{text-align:center}
+.exp-tot .etl{font-size:9px;color:var(--muted)}
+.exp-tot .etv{font-size:13px;font-weight:700}
+
+/* ── KEY METRICS: 3 scenario columns ── */
+.scenarios{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+.scen-col{border-radius:14px;border:2px solid;padding:14px;overflow:hidden}
+.scen-col .sc-badge{display:inline-block;padding:3px 12px;border-radius:20px;
+  font-size:10px;font-weight:700;margin-bottom:12px}
+.scen-col .sc-row{display:flex;justify-content:space-between;align-items:start;
+  padding:4px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.scen-col .sc-row:last-child{border:none}
+.scen-col .sc-k{font-size:10px;color:var(--muted);line-height:1.3}
+.scen-col .sc-v{font-size:11px;font-weight:600;text-align:right;line-height:1.3}
+.scen-col .sc-v.bold{font-size:12px;font-weight:800}
+
+/* ── Summary strip ── */
+.summary-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.sum-tile{background:var(--card);border-radius:10px;border:1px solid var(--border);
+  padding:12px;text-align:center}
+.sum-tile .st-label{font-size:9px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.04em;margin-bottom:4px}
+.sum-tile .st-val{font-size:18px;font-weight:800;line-height:1}
+
+/* ── Deal Score ── */
+.deal-score-card{background:var(--card);border-radius:14px;border:1px solid var(--border);
+  padding:18px;margin-bottom:16px}
+.ds-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.ds-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ds-rating{font-size:20px;font-weight:800;margin-top:4px}
+.ds-number{font-size:42px;font-weight:900;line-height:1}
+.ds-max{font-size:18px;font-weight:600;color:var(--border)}
+.ds-bar-wrap{height:10px;background:var(--l-gray);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.ds-bar{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.4,0,.2,1),background .6s}
+.ds-components{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.ds-comp .dc-label{font-size:9px;color:var(--muted);margin-bottom:4px}
+.ds-comp .dc-mini-bar{height:4px;background:var(--border);border-radius:3px;margin-bottom:3px}
+.ds-comp .dc-mini-fill{height:100%;border-radius:3px;transition:width .5s}
+.ds-comp .dc-pts{font-size:10px;font-weight:700;color:var(--text)}
+
+/* ── Break-even cards ── */
+.be-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.be-card{background:var(--card);border-radius:12px;border:1px solid var(--border);
+  padding:16px;text-align:center}
+.be-card .be-label{font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.be-card .be-val{font-size:26px;font-weight:900;line-height:1;margin-bottom:4px}
+.be-card .be-sub{font-size:10px;color:var(--muted)}
+
+/* ── Triple Advantage ── */
+.ta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:10px}
+.ta-card{border-radius:12px;padding:16px;border:1px solid}
+.ta-icon-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ta-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:14px;flex-shrink:0}
+.ta-badge{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ta-val{font-size:24px;font-weight:900;line-height:1;margin-bottom:6px}
+.ta-sub{font-size:10px;color:var(--muted);margin-bottom:10px}
+.ta-rows{display:flex;flex-direction:column;gap:4px}
+.ta-row{display:flex;justify-content:space-between;font-size:10px}
+.ta-row .tr-k{color:var(--muted)}
+.ta-row .tr-v{font-weight:600;color:var(--text)}
+.ta-combined{display:flex;justify-content:space-between;align-items:center;
+  background:var(--navy);border-radius:10px;padding:14px 18px}
+.ta-combined .tc-label{color:#fff;font-size:11px;font-weight:600}
+.ta-combined .tc-sub{color:#93C5FD;font-size:10px}
+.ta-combined .tc-val{color:#93C5FD;font-size:24px;font-weight:900}
+
+/* ── Comparable properties ── */
+.comps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.comp-card{border:1px solid var(--border);border-radius:10px;padding:12px;
+  display:flex;flex-direction:column;gap:8px}
+.comp-num{font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted)}
+.comp-rev{font-size:13px;font-weight:700;color:var(--blue);
+  background:var(--l-blue);border-radius:6px;padding:4px 8px;text-align:center;margin-top:2px}
+
+/* ── Charts section ── */
+.charts-grid{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:14px;margin-bottom:16px}
+.chart-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:16px}
+.chart-title{font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
+.chart-legend{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.cl-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.cl-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ── Projection table ── */
+.proj-table{width:100%;border-collapse:collapse;font-size:11px}
+.proj-table th{background:var(--navy);color:#fff;padding:7px 10px;font-size:10px;
+  font-weight:700;text-align:right}
+.proj-table th:first-child{text-align:left;border-radius:6px 0 0 0}
+.proj-table th:last-child{border-radius:0 6px 0 0}
+.proj-table td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--border)}
+.proj-table td:first-child{text-align:left;font-weight:600;color:var(--muted)}
+.proj-table tr:nth-child(even) td{background:var(--l-gray)}
+.proj-table tr.yr0 td{background:#FEF2F2;color:var(--red);font-weight:600}
+.proj-table tr.pos td.cum{color:var(--green);font-weight:700}
+.proj-table tr.neg td.cum{color:var(--red);font-weight:700}
+
+/* ── Footer ── */
+footer{background:var(--card);border-top:1px solid var(--border);
+  padding:12px 24px;text-align:center;font-size:10px;color:var(--muted)}
+
+/* ── Utilities ── */
+.section-hdr{font-size:13px;font-weight:800;color:var(--text);
+  display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.section-hdr::after{content:'';flex:1;height:1px;background:var(--border)}
+.green{color:var(--green)} .red{color:var(--red)} .blue{color:var(--blue)} .amber{color:var(--amber)}
+.bold{font-weight:700}
+.pct-bar-wrap{height:4px;background:var(--border);border-radius:3px}
+.pct-bar-fill{height:100%;border-radius:3px;background:var(--green)}
+
+/* ── Print ── */
+@media print{
+  .hdr-btns,.legend{display:none}
+  .hdr{position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{padding:8px}
+  .card,.scen-col,.be-card,.ta-card,.chart-card{box-shadow:none;break-inside:avoid}
+}
+
+/* ── Import Panel ── */
+.import-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:linear-gradient(135deg,#0F172A,#1E3A8A);padding:10px 24px;flex-wrap:wrap}
+.import-left{display:flex;align-items:center;gap:10px;color:#fff}
+.import-left strong{font-size:12px;font-weight:700;display:block}
+.import-left p{font-size:10px;color:#93C5FD;margin-top:1px}
+.import-btns{display:flex;gap:8px;flex-shrink:0}
+.btn-import-z{background:#E31C5F;color:#fff;border:none;padding:8px 14px;border-radius:8px;
+  font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-import-z:hover{background:#c01550;transform:translateY(-1px)}
+.btn-import-a{background:#00A4B4;color:#fff;border:none;padding:8px 14px;border-radius:8px;
+  font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-import-a:hover{background:#007f8c;transform:translateY(-1px)}
+/* ── Toast ── */
+.toast{position:fixed;bottom:-80px;left:50%;transform:translateX(-50%);
+  padding:12px 22px;border-radius:10px;font-size:12px;font-weight:600;
+  color:#fff;z-index:9999;transition:bottom .35s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 4px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+.toast-show{bottom:24px}
+.toast-success{background:#059669}
+.toast-error{background:#DC2626}
+.toast-info{background:#2563EB}
+/* ── Field highlight on import ── */
+@keyframes importPulse{0%{border-color:#059669;background:#F0FDF4}
+  50%{border-color:#059669;background:#DCFCE7}100%{border-color:var(--border);background:#fff}}
+.imported{animation:importPulse 2.5s ease forwards}
+/* ── Import modal overlay ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:10000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:24px;max-width:460px;
+  width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:6px}
+.modal-sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+.modal-field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.modal-field label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase}
+.modal-field input{padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:13px;outline:none}
+.modal-field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #DBEAFE}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.modal-btn-primary{flex:1;background:var(--blue);color:#fff;border:none;padding:10px;
+  border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.modal-btn-cancel{background:var(--l-gray);color:var(--muted);border:none;padding:10px 16px;
+  border-radius:8px;font-size:12px;cursor:pointer}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-icon">🏠</div>
+    <div>
+      <h1>STR Purchase Dashboard</h1>
+      <p>Short-Term Rental Property Analysis · BNB Investor Academy Framework</p>
+    </div>
+  </div>
+  <div class="hdr-btns">
+    <button class="btn btn-ghost" onclick="loadExample()">↩ Load Example</button>
+    <button class="btn btn-ghost" onclick="clearAll()">✕ Clear All</button>
+    <button class="btn btn-primary" onclick="window.print()">⬇ Print / PDF</button>
+  </div>
+</header>
+
+<div class="legend">
+  <span>💡 All metrics update instantly as you type or drag sliders</span>
+  <span>📋 Data is saved automatically in your browser between sessions</span>
+  <span>🖨️ Use Print/PDF to export a professional deal report</span>
+</div>
+
+
+<!-- ═══ IMPORT BAR ═══ -->
+<div class="import-bar">
+  <div class="import-left">
+    <span style="font-size:20px">🔗</span>
+    <div>
+      <strong>Import Property Data</strong>
+      <p>Click a bookmarklet on Zillow or AirDNA, then paste below — or open the Bookmarklet Setup page</p>
+    </div>
+  </div>
+  <div class="import-btns">
+    <button class="btn-import-z" onclick="pasteZillow()">🏠 Paste from Zillow</button>
+    <button class="btn-import-a" onclick="pasteAirDNA()">📊 Paste from AirDNA</button>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- AirDNA manual entry modal -->
+<div class="modal-overlay" id="airdnaModal">
+  <div class="modal-box">
+    <div class="modal-title">📊 AirDNA Import</div>
+    <div class="modal-sub">Enter the revenue data you see on AirDNA (Rentalizer or Market page):</div>
+    <div class="modal-field">
+      <label>Average Nightly Rate / ADR ($)</label>
+      <input type="number" id="modal_adr" placeholder="e.g. 250" min="0">
+    </div>
+    <div class="modal-field">
+      <label>Occupancy Rate (%)</label>
+      <input type="number" id="modal_occ" placeholder="e.g. 60" min="0" max="100">
+    </div>
+    <div class="modal-field">
+      <label>Est. Annual Revenue (optional $)</label>
+      <input type="number" id="modal_rev" placeholder="e.g. 54750" min="0">
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn-primary" onclick="applyAirDNA()">Apply to Dashboard</button>
+      <button class="modal-btn-cancel" onclick="closeAirDNAModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ── Row 1: Property + Financing ── -->
+<div class="grid-2">
+
+  <!-- Property Info -->
+  <div class="card card-accent-blue">
+    <div class="card-hdr"><span class="icon">📍</span><h3>Property Info</h3></div>
+    <div class="card-body">
+      <div class="field"><label>Property Address</label>
+        <input type="text" id="address" oninput="save()"></div>
+      <div class="grid-3">
+        <div class="field"><label>City</label><input type="text" id="city" oninput="save()"></div>
+        <div class="field"><label>State</label><input type="text" id="state" oninput="save()"></div>
+        <div class="field"><label>Zip</label><input type="text" id="zip" oninput="save()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Bedrooms</label><input type="number" id="beds" oninput="calc()" min="1" step="1"></div>
+        <div class="field"><label>Bathrooms</label><input type="number" id="baths" oninput="save()" min="1" step="0.5"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Extra Common Spaces</label>
+          <input type="number" id="commonSpaces" oninput="calc()" min="0" step="1">
+          <span class="hint">Patios, bonus rooms, etc.</span>
+        </div>
+        <div class="field"><label>Year Built</label><input type="number" id="yearBuilt" oninput="save()" step="1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase & Financing -->
+  <div class="card card-accent-indigo">
+    <div class="card-hdr"><span class="icon">🏦</span><h3>Purchase & Financing</h3></div>
+    <div class="card-body">
+      <div class="loan-tabs">
+        <button class="loan-tab" data-type="conventional" onclick="setLoan(this)">Conventional</button>
+        <button class="loan-tab" data-type="secondHome" onclick="setLoan(this)">2nd Home</button>
+        <button class="loan-tab" data-type="dscr" onclick="setLoan(this)">DSCR</button>
+        <button class="loan-tab" data-type="va" onclick="setLoan(this)">VA</button>
+        <button class="loan-tab" data-type="fha" onclick="setLoan(this)">FHA</button>
+      </div>
+      <div class="field"><label>Purchase Price ($)</label>
+        <input type="number" id="purchasePrice" oninput="calc()" min="0" step="1000"></div>
+      <div class="slider-wrap">
+        <div class="slider-top"><label>Down Payment %</label><span class="val" id="downPctVal">20%</span></div>
+        <input type="range" id="downPct" min="0" max="40" step="0.5" oninput="sliderUpdate('downPct','downPctVal','%');calc()">
+        <div class="slider-labels"><span>0%</span><span>40%</span></div>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-top"><label>Interest Rate %</label><span class="val" id="interestRateVal">7.0%</span></div>
+        <input type="range" id="interestRate" min="3" max="12" step="0.125" oninput="sliderUpdate('interestRate','interestRateVal','%');calc()">
+        <div class="slider-labels"><span>3%</span><span>12%</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Term (Years)</label><input type="number" id="termYears" oninput="calc()" min="10" step="1"></div>
+        <div class="field"><label>Closing Costs %</label>
+          <input type="number" id="closingPct" oninput="calc()" min="0" step="0.1">
+          <span class="hint">3-4% invest · 5% 2nd home · 5-6% DSCR</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Monthly PMI ($)</label><input type="number" id="pmi" oninput="calc()" min="0"></div>
+        <div class="field"><label>Appraisal Gap ($)</label><input type="number" id="appraisalGap" oninput="calc()" min="0"></div>
+      </div>
+      <div class="calc-strip">
+        <div class="calc-item"><div class="cl">Down Payment</div><div class="cv" id="r_downAmt">$—</div></div>
+        <div class="calc-item"><div class="cl">Loan Amount</div><div class="cv" id="r_mortgage">$—</div></div>
+        <div class="calc-item"><div class="cl">Closing Costs</div><div class="cv" id="r_closingAmt">$—</div></div>
+        <div class="calc-item"><div class="cl">Monthly P&I</div><div class="cv blue" id="r_monthlyPI">$—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 2: Furnishing + Income ── -->
+<div class="grid-2">
+
+  <!-- Furnishing & Rehab -->
+  <div class="card card-accent-amber">
+    <div class="card-hdr"><span class="icon">🛋️</span><h3>Furnishing & Rehab Costs</h3></div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="field"><label>Cost per Bedroom ($)</label>
+          <input type="number" id="costPerBed" oninput="calc()" min="0" step="500">
+          <span class="hint">~$10K standard · $7.5-10K+ premium</span>
+        </div>
+        <div class="field"><label>Cost per Common Space ($)</label>
+          <input type="number" id="costPerCommon" oninput="calc()" min="0" step="500">
+          <span class="hint">$2.5–5K per extra space</span>
+        </div>
+      </div>
+      <div style="background:var(--l-blue);border:1px solid #BFDBFE;border-radius:8px;padding:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:10px;color:var(--muted)">Est. Furnishing Cost</div>
+          <div style="font-size:10px;color:var(--muted)" id="r_furnishNote">—</div>
+        </div>
+        <div style="font-size:16px;font-weight:800;color:var(--blue)" id="r_furnish">$—</div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Rehab Cost ($)</label><input type="number" id="rehabCost" oninput="calc()" min="0"></div>
+        <div class="field"><label>Design Cost ($)</label><input type="number" id="designCost" oninput="calc()" min="0"></div>
+        <div class="field"><label>Rehab Appraised Value</label>
+          <input type="number" id="rehabValue" oninput="calc()" min="0">
+          <span class="hint">0 if no rehab</span>
+        </div>
+      </div>
+      <div class="invest-bar">
+        <div><div class="ib-label">💰 Total Money Invested</div>
+          <div style="font-size:10px;color:#93C5FD;margin-top:2px">Down + Closing + Furnishing + Rehab</div></div>
+        <div class="ib-value" id="r_totalInvest">$—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Income Projections -->
+  <div class="card card-accent-green">
+    <div class="card-hdr"><span class="icon">📈</span><h3>Income Projections</h3></div>
+    <div class="card-body">
+      <div class="slider-wrap">
+        <div class="slider-top"><label>Average Nightly Rate</label><span class="val" id="midNightlyRateVal">$250</span></div>
+        <input type="range" id="midNightlyRate" min="50" max="1000" step="5" oninput="sliderUpdate('midNightlyRate','midNightlyRateVal','$');calc()">
+        <div class="slider-labels"><span>$50</span><span>$1,000</span></div>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-top"><label>Mid Occupancy Rate</label><span class="val" id="midOccupancyVal">60%</span></div>
+        <input type="range" id="midOccupancy" min="20" max="90" step="1" oninput="sliderUpdate('midOccupancy','midOccupancyVal','%');calc()">
+        <div class="slider-labels"><span>20%</span><span>90%</span></div>
+      </div>
+      <div style="text-align:center;font-size:10px;color:var(--muted);background:var(--l-gray);border-radius:6px;padding:5px;margin-bottom:10px">
+        Auto-generated · LOW = Mid −20% · HIGH = Mid +20%
+      </div>
+      <div class="scen-prev">
+        <div class="scen-box" style="border-color:#FECACA;background:#FEF2F2">
+          <div class="s-badge" style="color:var(--red)">LOW</div>
+          <div class="s-occ" id="r_lowOcc">—% occ.</div>
+          <div class="s-rev" id="r_lowRev">$—</div>
+          <div class="s-mo" id="r_lowRevMo">$—/mo</div>
+        </div>
+        <div class="scen-box" style="border-color:#BFDBFE;background:#EFF6FF">
+          <div class="s-badge" style="color:var(--blue)">MID</div>
+          <div class="s-occ" id="r_midOcc">—% occ.</div>
+          <div class="s-rev" id="r_midRev">$—</div>
+          <div class="s-mo" id="r_midRevMo">$—/mo</div>
+        </div>
+        <div class="scen-box" style="border-color:#BBF7D0;background:#F0FDF4">
+          <div class="s-badge" style="color:var(--green)">HIGH</div>
+          <div class="s-occ" id="r_highOcc">—% occ.</div>
+          <div class="s-rev" id="r_highRev">$—</div>
+          <div class="s-mo" id="r_highRevMo">$—/mo</div>
+        </div>
+      </div>
+      <div class="rule15 fail" id="rule15Banner">
+        <span>⚠️</span><span id="rule15Text">Enter purchase price and nightly rate to check 15% rule</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 3: Operating Expenses ── -->
+<div class="card">
+  <div class="card-hdr"><span class="icon">💸</span><h3>Monthly Operating Expenses</h3></div>
+  <div class="card-body">
+    <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px">Fixed Monthly</div>
+    <div class="exp-grid">
+      <div class="field"><label>Property Tax</label><input type="number" id="taxes" oninput="calc()" min="0"></div>
+      <div class="field"><label>Insurance</label><input type="number" id="insurance" oninput="calc()" min="0"></div>
+      <div class="field"><label>HOA</label><input type="number" id="hoa" oninput="calc()" min="0"></div>
+      <div class="field"><label>Water</label><input type="number" id="water" oninput="calc()" min="0"></div>
+      <div class="field"><label>Gas</label><input type="number" id="gas" oninput="calc()" min="0"></div>
+      <div class="field"><label>Electric</label><input type="number" id="electric" oninput="calc()" min="0"></div>
+      <div class="field"><label>Wifi + Cable</label><input type="number" id="wifi" oninput="calc()" min="0"></div>
+      <div class="field"><label>CAPEX Reserve</label><input type="number" id="capex" oninput="calc()" min="0"><span class="hint">Roof, HVAC, etc.</span></div>
+      <div class="field"><label>Incidentals</label><input type="number" id="incidentals" oninput="calc()" min="0"><span class="hint">Soap, coffee, TP</span></div>
+      <div class="field"><label>Cleaning Fees</label><input type="number" id="cleaning" oninput="calc()" min="0"><span class="hint">$0 if in revenue</span></div>
+      <div class="field"><label>Maintenance</label><input type="number" id="maintenance" oninput="calc()" min="0"><span class="hint">Landscaping, pool</span></div>
+      <div class="field"><label>Guesty / Hospitable</label><input type="number" id="guesty" oninput="calc()" min="0"></div>
+      <div class="field"><label>Pricelabs</label><input type="number" id="pricelabs" oninput="calc()" min="0"></div>
+      <div class="field"><label>City Permit ÷ 12</label><input type="number" id="permit" oninput="calc()" min="0"></div>
+    </div>
+    <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px;margin-top:4px">% of Revenue</div>
+    <div class="grid-2" style="max-width:360px;margin-bottom:14px">
+      <div class="field"><label>Co-Host / PM %</label><input type="number" id="coHostPct" oninput="calc()" min="0" step="0.5"><span class="hint">0% if self-managing</span></div>
+      <div class="field"><label>Airbnb Service Fee %</label><input type="number" id="airbnbPct" oninput="calc()" min="0" step="0.5"></div>
+    </div>
+    <div class="exp-totals">
+      <div class="exp-tot"><div class="etl">LOW Monthly OpEx</div><div class="etv red" id="r_lowOpExMo">$—</div><div style="font-size:10px;color:var(--muted)" id="r_lowOpExYr">$—/yr</div></div>
+      <div class="exp-tot"><div class="etl">MID Monthly OpEx</div><div class="etv blue" id="r_midOpExMo">$—</div><div style="font-size:10px;color:var(--muted)" id="r_midOpExYr">$—/yr</div></div>
+      <div class="exp-tot"><div class="etl">HIGH Monthly OpEx</div><div class="etv green" id="r_highOpExMo">$—</div><div style="font-size:10px;color:var(--muted)" id="r_highOpExYr">$—/yr</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── KEY METRICS ── -->
+<div class="section-hdr">📊 Key Metrics Dashboard</div>
+
+<!-- Summary strip (MID) -->
+<div class="summary-strip">
+  <div class="sum-tile"><div class="st-label">NOI Annual (MID)</div><div class="st-val" id="r_midNOI" style="color:var(--green)">$—</div></div>
+  <div class="sum-tile"><div class="st-label">Cap Rate (MID)</div><div class="st-val" id="r_midCapRate">—%</div></div>
+  <div class="sum-tile"><div class="st-label">Monthly Cash Flow (MID)</div><div class="st-val" id="r_midMonthlyCF">$—</div></div>
+  <div class="sum-tile"><div class="st-label">Annual Cash Flow (MID)</div><div class="st-val" id="r_midAnnualCF">$—</div></div>
+  <div class="sum-tile"><div class="st-label">Cash-on-Cash (MID)</div><div class="st-val" id="r_midCoC">—%</div></div>
+</div>
+
+<!-- Three scenario columns -->
+<div class="scenarios">
+  <div class="scen-col" id="sc_low" style="background:#FEF2F2;border-color:#EF4444">
+    <span class="sc-badge" style="background:#FEE2E2;color:#B91C1C">▼ LOW SCENARIO</span>
+    <div id="sc_low_rows"></div>
+  </div>
+  <div class="scen-col" id="sc_mid" style="background:#EFF6FF;border-color:#2563EB">
+    <span class="sc-badge" style="background:#DBEAFE;color:#1D4ED8">◆ MID SCENARIO</span>
+    <div id="sc_mid_rows"></div>
+  </div>
+  <div class="scen-col" id="sc_high" style="background:#F0FDF4;border-color:#059669">
+    <span class="sc-badge" style="background:#D1FAE5;color:#065F46">▲ HIGH SCENARIO</span>
+    <div id="sc_high_rows"></div>
+  </div>
+</div>
+
+<!-- Deal Score -->
+<div class="deal-score-card">
+  <div class="ds-top">
+    <div><div class="ds-label">Deal Score</div><div class="ds-rating" id="r_dealRating">—</div></div>
+    <div style="text-align:right"><span class="ds-number" id="r_dealScore">—</span><span class="ds-max"> / 100</span></div>
+  </div>
+  <div class="ds-bar-wrap"><div class="ds-bar" id="r_dealBar" style="width:0%"></div></div>
+  <div class="ds-components">
+    <div class="ds-comp"><div class="dc-label">15% Rule (25 pts)</div><div class="dc-mini-bar"><div class="dc-mini-fill" id="dc_rule15" style="width:0%"></div></div><div class="dc-pts" id="dp_rule15">0/25</div></div>
+    <div class="ds-comp"><div class="dc-label">CoC Return (25 pts)</div><div class="dc-mini-bar"><div class="dc-mini-fill" id="dc_coc" style="width:0%"></div></div><div class="dc-pts" id="dp_coc">0/25</div></div>
+    <div class="ds-comp"><div class="dc-label">Cap Rate (20 pts)</div><div class="dc-mini-bar"><div class="dc-mini-fill" id="dc_cap" style="width:0%"></div></div><div class="dc-pts" id="dp_cap">0/20</div></div>
+    <div class="ds-comp"><div class="dc-label">Break-Even (15 pts)</div><div class="dc-mini-bar"><div class="dc-mini-fill" id="dc_be" style="width:0%"></div></div><div class="dc-pts" id="dp_be">0/15</div></div>
+    <div class="ds-comp"><div class="dc-label">Payback (15 pts)</div><div class="dc-mini-bar"><div class="dc-mini-fill" id="dc_pb" style="width:0%"></div></div><div class="dc-pts" id="dp_pb">0/15</div></div>
+  </div>
+</div>
+
+<!-- Break-Even -->
+<div class="be-grid">
+  <div class="be-card">
+    <div class="be-label">Break-Even Occupancy</div>
+    <div class="be-val" id="r_beOcc">—%</div>
+    <div class="be-sub">You break even at this occupancy rate</div>
+  </div>
+  <div class="be-card">
+    <div class="be-label">Break-Even Nightly Rate</div>
+    <div class="be-val" id="r_beRate">$—</div>
+    <div class="be-sub">Minimum rate to cover all expenses</div>
+  </div>
+  <div class="be-card">
+    <div class="be-label">Months to Recoup Investment</div>
+    <div class="be-val" id="r_recoup">—</div>
+    <div class="be-sub">Total invested ÷ monthly cash flow (MID)</div>
+  </div>
+</div>
+
+<!-- Triple Advantage -->
+<div class="card card-accent-indigo">
+  <div class="card-hdr"><span class="icon">⚡</span><h3>The Triple Advantage — Cash Flow · Tax Savings · Equity</h3></div>
+  <div class="card-body">
+    <div class="ta-grid">
+      <!-- Cash Flow -->
+      <div class="ta-card" style="background:#EFF6FF;border-color:#BFDBFE">
+        <div class="ta-icon-row"><div class="ta-icon" style="background:#2563EB">💵</div>
+          <span class="ta-badge" style="color:#1D4ED8">Cash Flow</span></div>
+        <div class="ta-val blue" id="ta_cf">$—</div>
+        <div class="ta-sub">Annual cash flow (MID scenario)</div>
+        <div class="ta-rows">
+          <div class="ta-row"><span class="tr-k">Monthly (MID)</span><span class="tr-v" id="ta_cfMo">$—</span></div>
+          <div class="ta-row"><span class="tr-k">Annual (LOW)</span><span class="tr-v red" id="ta_cfLow">$—</span></div>
+          <div class="ta-row"><span class="tr-k">Annual (HIGH)</span><span class="tr-v green" id="ta_cfHigh">$—</span></div>
+        </div>
+      </div>
+      <!-- Tax Savings -->
+      <div class="ta-card" style="background:#EEF2FF;border-color:#C7D2FE">
+        <div class="ta-icon-row"><div class="ta-icon" style="background:#4F46E5">🧾</div>
+          <span class="ta-badge" style="color:#3730A3">Tax Savings</span></div>
+        <div class="ta-val" style="color:#4338CA" id="ta_tax">$—</div>
+        <div class="ta-sub">Year 1 estimated (cost segregation)</div>
+        <div class="ta-rows">
+          <div class="ta-row"><span class="tr-k">Cost seg eligible (30% of price)</span><span class="tr-v" id="ta_costSeg">$—</span></div>
+          <div class="ta-row"><span class="tr-k">100% bonus deduction</span><span class="tr-v" id="ta_bonusDeduction">$—</span></div>
+          <div class="ta-row" style="align-items:center">
+            <span class="tr-k">Tax bracket</span>
+            <select id="taxBracket" onchange="calc()" style="font-size:11px;font-weight:700;border:1px solid var(--border);border-radius:5px;padding:2px 6px;background:#fff">
+              <option value="12">12%</option><option value="22">22%</option>
+              <option value="24" selected>24%</option><option value="32">32%</option>
+              <option value="35">35%</option><option value="37">37%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <!-- Equity -->
+      <div class="ta-card" style="background:#F0FDF4;border-color:#BBF7D0">
+        <div class="ta-icon-row"><div class="ta-icon" style="background:#059669">📈</div>
+          <span class="ta-badge" style="color:#065F46">10-Year Equity</span></div>
+        <div class="ta-val green" id="ta_equity10">$—</div>
+        <div class="ta-sub">Projected 10-year equity gain</div>
+        <div class="ta-rows">
+          <div class="ta-row"><span class="tr-k">Appreciation (10yr)</span><span class="tr-v" id="ta_app10">$—</span></div>
+          <div class="ta-row"><span class="tr-k">Mortgage paydown (10yr)</span><span class="tr-v" id="ta_pd10">$—</span></div>
+        </div>
+        <div style="margin-top:10px">
+          <div class="slider-wrap" style="margin-bottom:0">
+            <div class="slider-top">
+              <label style="font-size:9px">Appreciation Rate</label>
+              <span class="val" id="appreciationRateVal" style="font-size:11px">4%</span>
+            </div>
+            <input type="range" id="appreciationRate" min="1" max="8" step="0.5"
+              oninput="sliderUpdate('appreciationRate','appreciationRateVal','%');calc()">
+            <div class="slider-labels"><span>1%</span><span>8%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ta-combined" style="margin-top:12px">
+      <div><div class="tc-label">Combined Year 1 Advantage</div>
+        <div class="tc-sub">Annual Cash Flow + Year 1 Tax Savings</div></div>
+      <div class="tc-val" id="ta_combined">$—</div>
+    </div>
+  </div>
+</div>
+
+<!-- Comparable Properties -->
+<div class="card">
+  <div class="card-hdr"><span class="icon">🔍</span><h3>Comparable Properties (Airbnb Comps)</h3></div>
+  <div class="card-body">
+    <div class="comps-grid">
+      <div id="comp1card" class="comp-card"><div class="comp-num">Comparable #1</div>
+        <div class="field"><label>Airbnb Link</label><input type="text" id="comp1Link" oninput="save()" placeholder="https://airbnb.com/rooms/..."></div>
+        <div class="field"><label>Est. Annual Revenue ($)</label><input type="number" id="comp1Rev" oninput="calc()" min="0" step="1000"></div>
+        <div class="field"><label>Amenities / Highlights</label><input type="text" id="comp1Notes" oninput="save()" placeholder="Hot tub, pool, EV charger..."></div>
+        <div class="comp-rev" id="r_comp1">$— avg/mo</div></div>
+      <div id="comp2card" class="comp-card"><div class="comp-num">Comparable #2</div>
+        <div class="field"><label>Airbnb Link</label><input type="text" id="comp2Link" oninput="save()" placeholder="https://airbnb.com/rooms/..."></div>
+        <div class="field"><label>Est. Annual Revenue ($)</label><input type="number" id="comp2Rev" oninput="calc()" min="0" step="1000"></div>
+        <div class="field"><label>Amenities / Highlights</label><input type="text" id="comp2Notes" oninput="save()" placeholder="Lake views, fire pit..."></div>
+        <div class="comp-rev" id="r_comp2">$— avg/mo</div></div>
+      <div id="comp3card" class="comp-card"><div class="comp-num">Comparable #3</div>
+        <div class="field"><label>Airbnb Link</label><input type="text" id="comp3Link" oninput="save()" placeholder="https://airbnb.com/rooms/..."></div>
+        <div class="field"><label>Est. Annual Revenue ($)</label><input type="number" id="comp3Rev" oninput="calc()" min="0" step="1000"></div>
+        <div class="field"><label>Amenities / Highlights</label><input type="text" id="comp3Notes" oninput="save()" placeholder="Game room, ski-in/out..."></div>
+        <div class="comp-rev" id="r_comp3">$— avg/mo</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="section-hdr">📊 Visual Analysis</div>
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="chart-title">Expense Breakdown (Annual · MID)</div>
+    <canvas id="chartDonut" height="180"></canvas>
+    <div class="chart-legend" id="donutLegend"></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Revenue vs Expenses — 3 Scenarios</div>
+    <canvas id="chartBar" height="220"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">10-Year Cumulative Cash Flow (MID)</div>
+    <canvas id="chartLine" height="220"></canvas>
+    <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:6px" id="r_breakEvenNote">—</div>
+  </div>
+</div>
+
+<!-- 10-Year Projection Table -->
+<div class="card">
+  <div class="card-hdr"><span class="icon">📅</span><h3>10-Year Cash Flow Projection (MID Scenario)</h3></div>
+  <div class="card-body" style="overflow-x:auto">
+    <table class="proj-table" id="projTable">
+      <thead><tr>
+        <th style="text-align:left">Year</th>
+        <th>Annual Revenue</th><th>Annual Expenses</th>
+        <th>Annual Cash Flow</th><th>Cumulative</th>
+      </tr></thead>
+      <tbody id="projBody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<footer>
+  ⚠️ For informational purposes only. All projections are estimates and not guarantees of future performance.
+  Verify all figures with your financial institution, tax advisor, and legal counsel before making investment decisions.
+  Data saves automatically in this browser. Open on a different device or browser to start fresh.
+</footer>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────────
+const LOANS = {
+  conventional:{down:20,closing:3.5},
+  secondHome:{down:10,closing:5},
+  dscr:{down:20,closing:5.5},
+  va:{down:0,closing:2},
+  fha:{down:3.5,closing:3.5}
+};
+
+const EXAMPLE = {
+  address:'2847 Lakeview Ave N',city:'Minneapolis',state:'MN',zip:'55411',
+  beds:3,baths:2,commonSpaces:2,sqft:1800,yearBuilt:2004,
+  loanType:'conventional',purchasePrice:350000,downPct:20,
+  interestRate:7.0,termYears:30,closingPct:3.5,pmi:0,appraisalGap:0,
+  costPerBed:10000,costPerCommon:5000,rehabCost:0,designCost:0,rehabValue:0,
+  midNightlyRate:250,midOccupancy:60,
+  taxes:350,insurance:175,hoa:0,water:75,gas:60,electric:80,wifi:60,
+  capex:100,incidentals:50,cleaning:0,maintenance:150,guesty:20,pricelabs:20,permit:25,
+  coHostPct:0,airbnbPct:3,taxBracket:24,appreciationRate:4,
+  comp1Link:'',comp1Rev:62000,comp1Notes:'Hot tub, EV charger, fast WiFi',
+  comp2Link:'',comp2Rev:54000,comp2Notes:'Lake views, fire pit, kayaks',
+  comp3Link:'',comp3Rev:71000,comp3Notes:'Pool, 4BR, game room'
+};
+
+// ── Formatters ────────────────────────────────────────────────────────────────
+const fc = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n||0);
+const fm = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0);
+const fp = (n,d=2) => `${(n||0).toFixed(d)}%`;
+const g = id => document.getElementById(id);
+const gv = id => parseFloat(g(id)?.value)||0;
+const sv = (id,v) => { if(g(id)) g(id).innerHTML = v; };
+
+// ── Math ──────────────────────────────────────────────────────────────────────
+function pmt(principal, annualRate, years) {
+  if (!principal||!years) return 0;
+  const r = annualRate/100/12, n = years*12;
+  if (r<=0) return principal/n;
+  return principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+}
+
+function principalPaydown(mortgage, annualRate, termYears, fromMo, toMo) {
+  const r = annualRate/100/12, n = termYears*12;
+  if (!mortgage||!r) return 0;
+  const p = pmt(mortgage,annualRate,termYears);
+  let bal=mortgage, total=0;
+  for (let i=1;i<=toMo;i++) {
+    const interest=bal*r, prin=p-interest;
+    if(i>=fromMo) total+=Math.max(0,prin);
+    bal-=Math.max(0,prin);
+    if(bal<=0) break;
+  }
+  return total;
+}
+
+// ── Main Calculation ──────────────────────────────────────────────────────────
+function calc() {
+  save();
+  const pp       = gv('purchasePrice');
+  const downPct  = gv('downPct');
+  const downAmt  = pp*downPct/100;
+  const mortgage = pp-downAmt;
+  const intRate  = gv('interestRate');
+  const termYrs  = gv('termYears');
+  const closPct  = gv('closingPct');
+  const closAmt  = pp*closPct/100;
+  const pmiMo    = gv('pmi');
+  const appGap   = gv('appraisalGap');
+  const beds     = gv('beds');
+  const cs       = gv('commonSpaces');
+  const cpb      = gv('costPerBed');
+  const cpc      = gv('costPerCommon');
+  const furnish  = beds*cpb + cs*cpc;
+  const rehab    = gv('rehabCost')+gv('designCost');
+  const totalInvest = downAmt+closAmt+appGap+furnish+rehab;
+
+  const monthlyPI   = pmt(mortgage, intRate, termYrs);
+  const monthlyDebt = monthlyPI + pmiMo;
+  const annualDebt  = monthlyDebt*12;
+
+  // Revenue
+  const nightly = gv('midNightlyRate');
+  const midOcc  = gv('midOccupancy');
+  const lowOcc  = Math.max(0, midOcc-20);
+  const highOcc = Math.min(90, midOcc+20);
+  const midRev  = nightly*(midOcc/100)*365;
+  const lowRev  = midRev*0.80;
+  const highRev = midRev*1.20;
+
+  // Fixed OpEx
+  const fixedMo = ['taxes','insurance','hoa','water','gas','electric','wifi',
+    'capex','incidentals','cleaning','maintenance','guesty','pricelabs','permit']
+    .reduce((s,k)=>s+gv(k),0);
+  const pmPct  = gv('coHostPct')/100;
+  const airPct = gv('airbnbPct')/100;
+  const opEx = rev => { const m=rev/12, vm=m*(pmPct+airPct); return {mo:fixedMo+vm,yr:(fixedMo+vm)*12}; };
+  const low=opEx(lowRev), mid=opEx(midRev), high=opEx(highRev);
+
+  const lowNOI  = lowRev  - low.yr;
+  const midNOI  = midRev  - mid.yr;
+  const highNOI = highRev - high.yr;
+
+  const lowCF  = lowNOI  - annualDebt;
+  const midCF  = midNOI  - annualDebt;
+  const highCF = highNOI - annualDebt;
+
+  const cap  = n => pp ? n/pp*100 : 0;
+  const coc  = cf => totalInvest ? cf/totalInvest*100 : 0;
+
+  const appRate  = gv('appreciationRate')/100;
+  const yr1App   = pp*appRate;
+  const yr1Prin  = principalPaydown(mortgage, intRate, termYrs, 1, 12);
+  const roi = cf => totalInvest ? (cf+yr1App+yr1Prin)/totalInvest*100 : 0;
+
+  // Break-even (MID)
+  const totalAnnualMid = mid.yr + annualDebt;
+  const beOcc  = nightly ? totalAnnualMid/(nightly*365)*100 : 0;
+  const beRate = midOcc  ? totalAnnualMid/(midOcc/100*365) : 0;
+  const recoup = midCF>0 ? totalInvest/(midCF/12) : null;
+
+  // 15% Rule
+  const target15 = pp*0.15;
+  const pct15 = target15 ? midRev/target15*100 : 0;
+
+  // Deal Score
+  const taxBk = parseFloat(g('taxBracket')?.value)||24;
+  const taxSav = pp*0.30*(taxBk/100);
+  const app10  = pp*(Math.pow(1+appRate,10)-1);
+  const pd10   = principalPaydown(mortgage, intRate, termYrs, 1, 120);
+  const equity10 = app10+pd10;
+
+  const midCoCval  = coc(midCF);
+  const midCapVal  = cap(midNOI);
+  const sb = {
+    rule15:   pct15>=100?25 : pct15>=85?18 : pct15>=70?10 : 0,
+    coc:      midCoCval>=15?25 : midCoCval>=12?20 : midCoCval>=8?15 : midCoCval>=5?8 : 0,
+    cap:      midCapVal>=12?20 : midCapVal>=10?16 : midCapVal>=8?12 : midCapVal>=6?6 : 0,
+    be:       beOcc<=30?15 : beOcc<=40?12 : beOcc<=50?8 : beOcc<=60?4 : 0,
+    pb:       !recoup?0 : recoup<=24?15 : recoup<=36?12 : recoup<=48?8 : recoup<=60?4 : 0
+  };
+  const score = Object.values(sb).reduce((a,b)=>a+b,0);
+  const scoreLabel = score>=80?'Excellent Deal' : score>=60?'Great Deal' : score>=40?'Good Deal' : score>=20?'Marginal Deal' : 'Poor Deal';
+  const scoreColor = score>=80?'#059669' : score>=60?'#2563EB' : score>=40?'#D97706' : '#DC2626';
+
+  // ── UPDATE UI ──────────────────────────────────────────────────────────────
+
+  // Financing calcs
+  sv('r_downAmt', fc(downAmt));
+  sv('r_mortgage', fc(mortgage));
+  sv('r_closingAmt', fc(closAmt));
+  sv('r_monthlyPI', fm(monthlyPI));
+
+  // Furnishing
+  sv('r_furnish', fc(furnish));
+  sv('r_furnishNote', `${beds} beds × ${fc(cpb)} + ${cs} spaces × ${fc(cpc)}`);
+  sv('r_totalInvest', fc(totalInvest));
+
+  // Revenue scenarios
+  sv('r_lowOcc', `${lowOcc}% occ.`);
+  sv('r_midOcc', `${midOcc}% occ.`);
+  sv('r_highOcc', `${highOcc}% occ.`);
+  sv('r_lowRev', fc(lowRev));  sv('r_lowRevMo', `${fc(lowRev/12)}/mo`);
+  sv('r_midRev', fc(midRev));  sv('r_midRevMo', `${fc(midRev/12)}/mo`);
+  sv('r_highRev', fc(highRev)); sv('r_highRevMo', `${fc(highRev/12)}/mo`);
+
+  // 15% Rule
+  const rule15El = g('rule15Banner');
+  if(rule15El) {
+    rule15El.className = 'rule15 '+(pct15>=100?'pass':'fail');
+    sv('rule15Text', pp&&nightly ?
+      `15% Rule: Mid revenue is ${fp(pct15,0)} of ${fc(target15)} target — ${pct15>=100?'✅ PASS':'⚠️ FAIL · Need '+fc(target15-midRev)+' more'}` :
+      'Enter purchase price and nightly rate to check the 15% rule');
+  }
+
+  // OpEx totals
+  sv('r_lowOpExMo', fm(low.mo));  sv('r_lowOpExYr', `${fc(low.yr)}/yr`);
+  sv('r_midOpExMo', fm(mid.mo));  sv('r_midOpExYr', `${fc(mid.yr)}/yr`);
+  sv('r_highOpExMo', fm(high.mo)); sv('r_highOpExYr', `${fc(high.yr)}/yr`);
+
+  // Summary strip (MID)
+  const setColor = (id, v, good=true) => {
+    const el=g(id);
+    if(el) el.style.color = (good?(v>0?'#059669':'#DC2626'):(v<40?'#059669':v<55?'#D97706':'#DC2626'));
+  };
+  sv('r_midNOI', fc(midNOI)); setColor('r_midNOI', midNOI);
+  sv('r_midCapRate', fp(midCapVal)); g('r_midCapRate') && (g('r_midCapRate').style.color = midCapVal>=8?'#059669':midCapVal>=5?'#D97706':'#DC2626');
+  sv('r_midMonthlyCF', fm(midCF/12)); setColor('r_midMonthlyCF', midCF);
+  sv('r_midAnnualCF', fc(midCF)); setColor('r_midAnnualCF', midCF);
+  sv('r_midCoC', fp(midCoCval)); g('r_midCoC') && (g('r_midCoC').style.color = midCoCval>=8?'#059669':midCoCval>=5?'#D97706':'#DC2626');
+
+  // Scenario columns
+  const scRows = (rev, opEx, noi, capR, mcf, acf, cocV, roiV, color) => {
+    const rowData = [
+      ['Annual Revenue', fc(rev)],
+      ['Annual OpEx', fc(opEx.yr)],
+      ['Annual Debt Service', fc(annualDebt)],
+      ['NOI (Annual)', fc(noi), true],
+      ['Cap Rate', fp(capR), true],
+      ['Monthly Cash Flow', fm(mcf), true],
+      ['Annual Cash Flow', fc(acf)],
+      ['Cash-on-Cash Return', fp(cocV), true],
+      ['Year 1 Appreciation', fc(yr1App)],
+      ['Year 1 Principal Paydown', fc(yr1Prin)],
+      ['Total ROI (Year 1)', fp(roiV), true],
+    ];
+    return rowData.map(([k,v,bold])=>
+      `<div class="sc-row"><span class="sc-k">${k}</span><span class="sc-v ${bold?'bold':''}" style="${bold?'color:'+color:''}">${v}</span></div>`
+    ).join('');
+  };
+  sv('sc_low_rows', scRows(lowRev,low,lowNOI,cap(lowNOI),lowCF/12,lowCF,coc(lowCF),roi(lowCF),'#DC2626'));
+  sv('sc_mid_rows', scRows(midRev,mid,midNOI,cap(midNOI),midCF/12,midCF,coc(midCF),roi(midCF),'#2563EB'));
+  sv('sc_high_rows', scRows(highRev,high,highNOI,cap(highNOI),highCF/12,highCF,coc(highCF),roi(highCF),'#059669'));
+
+  // Deal score
+  const dsEl = g('r_dealScore');
+  if(dsEl) { dsEl.textContent=score; dsEl.style.color=scoreColor; }
+  sv('r_dealRating', scoreLabel);
+  g('r_dealRating') && (g('r_dealRating').style.color=scoreColor);
+  const bar=g('r_dealBar');
+  if(bar){bar.style.width=Math.min(score,100)+'%';bar.style.background=scoreColor;}
+  [['rule15',sb.rule15,25],['coc',sb.coc,25],['cap',sb.cap,20],['be',sb.be,15],['pb',sb.pb,15]].forEach(([k,s,m])=>{
+    const fill=g('dc_'+k); if(fill){fill.style.width=(s/m*100)+'%';fill.style.background=scoreColor;}
+    sv('dp_'+k, `${s}/${m}`);
+  });
+
+  // Break-even
+  const beColor = beOcc<=40?'#059669':beOcc<=55?'#D97706':'#DC2626';
+  sv('r_beOcc', fp(beOcc,1)); g('r_beOcc') && (g('r_beOcc').style.color=beColor);
+  sv('r_beRate', fm(beRate)); g('r_beRate') && (g('r_beRate').style.color='#2563EB');
+  sv('r_recoup', recoup?`${Math.round(recoup)} mo`:'N/A — Neg. Cash Flow');
+  g('r_recoup') && (g('r_recoup').style.color = recoup&&recoup<=48?'#059669':'#D97706');
+
+  // Triple Advantage
+  sv('ta_cf', fc(midCF)); g('ta_cf') && (g('ta_cf').style.color=midCF>=0?'#2563EB':'#DC2626');
+  sv('ta_cfMo', fm(midCF/12));
+  sv('ta_cfLow', fc(lowCF));  sv('ta_cfHigh', fc(highCF));
+  sv('ta_tax', fc(taxSav));
+  sv('ta_costSeg', fc(pp*0.30));
+  sv('ta_bonusDeduction', fc(pp*0.30));
+  sv('ta_equity10', fc(equity10));
+  sv('ta_app10', fc(app10));
+  sv('ta_pd10', fc(pd10));
+  sv('ta_combined', fc(midCF+taxSav));
+
+  // Comps
+  [1,2,3].forEach(i=>{
+    const rev=gv(`comp${i}Rev`);
+    sv(`r_comp${i}`, rev ? `${fc(rev/12)} avg/month` : '$— avg/mo');
+  });
+
+  // 10-Year Projection table
+  const tbody=g('projBody');
+  if(tbody){
+    let rows=`<tr class="yr0"><td>Year 0</td><td>—</td><td>—</td><td style="color:#DC2626">${fc(-totalInvest)}</td><td class="cum" style="color:#DC2626">${fc(-totalInvest)}</td></tr>`;
+    let cum=-totalInvest;
+    for(let y=1;y<=10;y++){
+      cum+=midCF;
+      const pos=cum>=0;
+      rows+=`<tr class="${pos?'pos':'neg'}"><td>Year ${y}</td><td>${fc(midRev)}</td><td>${fc(totalAnnualMid)}</td><td style="color:${midCF>=0?'#059669':'#DC2626'}">${fc(midCF)}</td><td class="cum">${fc(cum)}</td></tr>`;
+    }
+    tbody.innerHTML=rows;
+  }
+  sv('r_breakEvenNote', recoup?`Projected breakeven ≈ month ${Math.round(recoup)} (${(recoup/12).toFixed(1)} years)`:'Cash flow must be positive to project breakeven');
+
+  // Charts
+  updateCharts({
+    lowRev, midRev, highRev,
+    lowExp: low.yr+annualDebt, midExp: totalAnnualMid, highExp: high.yr+annualDebt,
+    lowCF, midCF, highCF,
+    totalInvest,
+    expBreakdown: [
+      {name:'Property Tax', val:gv('taxes')*12},
+      {name:'Insurance', val:gv('insurance')*12},
+      {name:'Utilities', val:(gv('water')+gv('gas')+gv('electric')+gv('wifi'))*12},
+      {name:'Maintenance', val:(gv('maintenance')+gv('capex'))*12},
+      {name:'Mortgage P&I', val:annualDebt},
+      {name:'Mgmt & Airbnb', val:(pmPct+airPct)*midRev},
+      {name:'Software', val:(gv('guesty')+gv('pricelabs'))*12},
+      {name:'Other', val:(gv('hoa')+gv('incidentals')+gv('permit')+gv('cleaning'))*12},
+    ].filter(e=>e.val>0)
+  });
+}
+
+// ── Charts ────────────────────────────────────────────────────────────────────
+const PIE_COLORS = ['#2563EB','#059669','#D97706','#4F46E5','#7C3AED','#0891B2','#65A30D','#DC2626'];
+let chartDonut=null, chartBar=null, chartLine=null;
+
+function initCharts(){
+  const donutCtx = g('chartDonut')?.getContext('2d');
+  const barCtx   = g('chartBar')?.getContext('2d');
+  const lineCtx  = g('chartLine')?.getContext('2d');
+  if(!donutCtx||!barCtx||!lineCtx) return;
+
+  chartDonut = new Chart(donutCtx,{type:'doughnut',data:{labels:[],datasets:[{data:[],
+    backgroundColor:PIE_COLORS,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,cutout:'55%',plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fc(ctx.raw)}`}}}}});
+
+  chartBar = new Chart(barCtx,{type:'bar',
+    data:{labels:['LOW','MID','HIGH'],datasets:[
+      {label:'Revenue',data:[0,0,0],backgroundColor:'#93C5FD',borderRadius:5},
+      {label:'Expenses',data:[0,0,0],backgroundColor:'#FCD34D',borderRadius:5},
+      {label:'Cash Flow',data:[0,0,0],backgroundColor:['#FCA5A5','#93C5FD','#6EE7B7'],borderRadius:5}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'#F1F5F9'},
+        ticks:{callback:v=>`$${Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(0)+'K':v}`}}}}});
+
+  chartLine = new Chart(lineCtx,{type:'line',
+    data:{labels:[],datasets:[{label:'Cumulative Cash Flow',data:[],
+      borderColor:'#2563EB',backgroundColor:'rgba(37,99,235,.08)',
+      borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#2563EB',fill:true,tension:.3}]},
+    options:{responsive:true,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:ctx=>`${fc(ctx.raw)}`}}},
+      scales:{x:{grid:{display:false}},
+        y:{grid:{color:'#F1F5F9'},
+          ticks:{callback:v=>`${v<0?'-':''}$${(Math.abs(v)/1000).toFixed(0)}K`}},
+        annotation:{annotations:{zero:{type:'line',yMin:0,yMax:0,borderColor:'#EF4444',borderDash:[4,4]}}}}}});
+}
+
+function updateCharts(d){
+  if(!chartDonut||!chartBar||!chartLine) return;
+
+  // Donut
+  chartDonut.data.labels = d.expBreakdown.map(e=>e.name);
+  chartDonut.data.datasets[0].data = d.expBreakdown.map(e=>Math.round(e.val));
+  chartDonut.data.datasets[0].backgroundColor = PIE_COLORS.slice(0,d.expBreakdown.length);
+  chartDonut.update('none');
+
+  // Legend
+  const leg=g('donutLegend');
+  if(leg) leg.innerHTML = d.expBreakdown.map((e,i)=>
+    `<div class="cl-item"><div class="cl-dot" style="background:${PIE_COLORS[i%PIE_COLORS.length]}"></div>${e.name}: ${fc(e.val)}</div>`
+  ).join('');
+
+  // Bar
+  chartBar.data.datasets[0].data = [Math.round(d.lowRev), Math.round(d.midRev), Math.round(d.highRev)];
+  chartBar.data.datasets[1].data = [Math.round(d.lowExp), Math.round(d.midExp), Math.round(d.highExp)];
+  chartBar.data.datasets[2].data = [Math.round(d.lowCF), Math.round(d.midCF), Math.round(d.highCF)];
+  chartBar.data.datasets[2].backgroundColor = [
+    d.lowCF>=0?'#6EE7B7':'#FCA5A5',
+    d.midCF>=0?'#93C5FD':'#FCA5A5',
+    d.highCF>=0?'#6EE7B7':'#FCA5A5'];
+  chartBar.update('none');
+
+  // Line
+  const labels=['Start'], data=[-d.totalInvest];
+  let cum=-d.totalInvest;
+  for(let y=1;y<=10;y++){cum+=d.midCF; labels.push(`Yr ${y}`); data.push(Math.round(cum));}
+  chartLine.data.labels=labels;
+  chartLine.data.datasets[0].data=data;
+  chartLine.update('none');
+}
+
+// ── Loan type ─────────────────────────────────────────────────────────────────
+function setLoan(btn){
+  document.querySelectorAll('.loan-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const type=btn.dataset.type;
+  const o=LOANS[type];
+  if(g('downPct')){g('downPct').value=o.down; sv('downPctVal',o.down+'%'); updateSliderTrack('downPct');}
+  if(g('closingPct')) g('closingPct').value=o.closing;
+  calc();
+}
+
+// ── Sliders ───────────────────────────────────────────────────────────────────
+function sliderUpdate(inputId, valId, unit){
+  const el=g(inputId); if(!el) return;
+  const v=parseFloat(el.value);
+  const displayVal = unit==='$' ? fc(v) : v+unit;
+  sv(valId, displayVal);
+  updateSliderTrack(inputId);
+}
+
+function updateSliderTrack(id){
+  const el=g(id); if(!el||el.type!=='range') return;
+  const min=parseFloat(el.min)||0, max=parseFloat(el.max)||100, val=parseFloat(el.value)||0;
+  const pct=((val-min)/(max-min))*100;
+  el.style.background=`linear-gradient(to right,#2563EB ${pct}%,#E2E8F0 ${pct}%)`;
+}
+
+// ── Load / Save ───────────────────────────────────────────────────────────────
+const FIELDS = ['address','city','state','zip','beds','baths','commonSpaces','sqft','yearBuilt',
+  'purchasePrice','downPct','interestRate','termYears','closingPct','pmi','appraisalGap',
+  'costPerBed','costPerCommon','rehabCost','designCost','rehabValue',
+  'midNightlyRate','midOccupancy',
+  'taxes','insurance','hoa','water','gas','electric','wifi','capex','incidentals',
+  'cleaning','maintenance','guesty','pricelabs','permit','coHostPct','airbnbPct',
+  'appreciationRate','comp1Link','comp1Rev','comp1Notes','comp2Link','comp2Rev','comp2Notes',
+  'comp3Link','comp3Rev','comp3Notes'];
+
+function loadValues(data){
+  FIELDS.forEach(k=>{
+    const el=g(k); if(!el) return;
+    el.value = data[k]!==undefined?data[k]:'';
+  });
+  // taxBracket is a select
+  if(g('taxBracket')&&data.taxBracket) g('taxBracket').value=data.taxBracket;
+  // Set loan tab
+  const ltype=data.loanType||'conventional';
+  document.querySelectorAll('.loan-tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.type===ltype);
+  });
+  // Sync slider display values
+  [['downPct','downPctVal','%'],['interestRate','interestRateVal','%'],
+   ['midNightlyRate','midNightlyRateVal','$'],['midOccupancy','midOccupancyVal','%'],
+   ['appreciationRate','appreciationRateVal','%']].forEach(([id,vid,unit])=>{
+    const el=g(id); if(!el) return;
+    const v=parseFloat(el.value)||0;
+    sv(vid, unit==='$'?fc(v):v+unit);
+    updateSliderTrack(id);
+  });
+}
+
+function save(){
+  const data={loanType:'conventional'};
+  FIELDS.forEach(k=>{const el=g(k);if(el) data[k]=el.value;});
+  if(g('taxBracket')) data.taxBracket=g('taxBracket').value;
+  // Save loan tab
+  document.querySelectorAll('.loan-tab.active').forEach(t=>data.loanType=t.dataset.type);
+  try{localStorage.setItem('str_dashboard',JSON.stringify(data));}catch(e){}
+}
+
+function loadExample(){
+  loadValues(EXAMPLE);
+  try{localStorage.setItem('str_dashboard',JSON.stringify({...EXAMPLE,loanType:'conventional'}));}catch(e){}
+  calc();
+}
+
+function clearAll(){
+  const blank={...EXAMPLE};
+  ['purchasePrice','pmi','appraisalGap','rehabCost','designCost','rehabValue',
+   'hoa','cleaning','comp1Rev','comp2Rev','comp3Rev'].forEach(k=>blank[k]=0);
+  blank.address=''; blank.midNightlyRate=0;
+  loadValues(blank);
+  try{localStorage.removeItem('str_dashboard');}catch(e){}
+  calc();
+}
+
+
+// ── Import: Paste from Zillow ─────────────────────────────────────────────────
+async function pasteZillow() {
+  try {
+    const text = await navigator.clipboard.readText();
+    let data;
+    try { data = JSON.parse(text); } catch(e) {
+      showToast('Clipboard is not valid JSON. Did you click the Zillow bookmarklet first?', 'error'); return;
+    }
+    if (data.source !== 'zillow') {
+      showToast('Clipboard contains ' + (data.source||'unknown') + ' data, not Zillow. Click the Zillow bookmarklet while on a listing page.', 'error'); return;
+    }
+    const fieldMap = {
+      address: data.address, city: data.city, state: data.state, zip: data.zip,
+      purchasePrice: data.purchasePrice, beds: data.beds, baths: data.baths,
+      sqft: data.sqft, yearBuilt: data.yearBuilt, taxes: data.taxes, hoa: data.hoa
+    };
+    let imported = [];
+    Object.entries(fieldMap).forEach(([k, v]) => {
+      const el = g(k);
+      if (el && v !== undefined && v !== null && v !== '') {
+        el.value = v;
+        el.classList.remove('imported');
+        void el.offsetWidth; // restart animation
+        el.classList.add('imported');
+        imported.push(k);
+      }
+    });
+    calc();
+    const addr = [data.address, data.city, data.state].filter(Boolean).join(', ');
+    const price = data.purchasePrice ? '$' + Number(data.purchasePrice).toLocaleString() : '';
+    showToast('✅ Zillow imported: ' + addr + (price?' · '+price:'') + ' — scroll down to review', 'success');
+  } catch(e) {
+    showToast('Could not read clipboard. Make sure you clicked the Zillow bookmarklet first, then click Paste from Zillow.', 'error');
+  }
+}
+
+// ── Import: Paste from AirDNA (clipboard) or open manual modal ───────────────
+async function pasteAirDNA() {
+  // First try clipboard
+  try {
+    const text = await navigator.clipboard.readText();
+    let data;
+    try { data = JSON.parse(text); } catch(e) { data = null; }
+    if (data && data.source === 'airdna') {
+      applyAirDNAData(data.adr, data.occupancy, data.annualRev);
+      return;
+    }
+  } catch(e) {}
+  // Clipboard didn't have AirDNA data — show manual entry modal
+  g('modal_adr').value = '';
+  g('modal_occ').value = '';
+  g('modal_rev').value = '';
+  g('airdnaModal').classList.add('open');
+  g('modal_adr').focus();
+}
+
+function closeAirDNAModal() {
+  g('airdnaModal').classList.remove('open');
+}
+
+function applyAirDNA() {
+  const adr = parseFloat(g('modal_adr').value) || 0;
+  const occ = parseFloat(g('modal_occ').value) || 0;
+  const rev = parseFloat(g('modal_rev').value) || 0;
+  if (!adr && !occ) {
+    showToast('Please enter at least the nightly rate or occupancy rate.', 'error'); return;
+  }
+  closeAirDNAModal();
+  applyAirDNAData(adr, occ, rev);
+}
+
+function applyAirDNAData(adr, occ, annualRev) {
+  // If we have annual revenue and occupancy, back-calculate nightly rate
+  let nightlyRate = adr;
+  if (!nightlyRate && annualRev && occ) {
+    nightlyRate = Math.round(annualRev / (occ / 100 * 365));
+  }
+  if (nightlyRate) {
+    const el = g('midNightlyRate');
+    if (el) {
+      el.value = Math.min(nightlyRate, 1000); // clamp to slider max
+      el.classList.remove('imported'); void el.offsetWidth; el.classList.add('imported');
+      sliderUpdate('midNightlyRate', 'midNightlyRateVal', '$');
+      updateSliderTrack('midNightlyRate');
+    }
+  }
+  if (occ) {
+    const el = g('midOccupancy');
+    if (el) {
+      el.value = Math.min(Math.max(occ, 20), 90); // clamp to slider range
+      el.classList.remove('imported'); void el.offsetWidth; el.classList.add('imported');
+      sliderUpdate('midOccupancy', 'midOccupancyVal', '%');
+      updateSliderTrack('midOccupancy');
+    }
+  }
+  calc();
+  const parts = [];
+  if (nightlyRate) parts.push('$' + nightlyRate + '/night');
+  if (occ) parts.push(occ + '% occupancy');
+  if (annualRev) parts.push('$' + Number(annualRev).toLocaleString() + '/yr projected');
+  showToast('✅ AirDNA imported: ' + parts.join(' · '), 'success');
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = g('toast'); if (!t) return;
+  t.textContent = msg;
+  t.className = 'toast toast-' + (type||'info') + ' toast-show';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = 'toast'; }, 4000);
+}
+
+// ── URL Parameter import (for hosted/GitHub Pages version) ────────────────────
+function checkURLParams() {
+  const p = new URLSearchParams(window.location.search);
+  if (!p.get('source')) return;
+  if (p.get('source') === 'zillow') {
+    const data = { source:'zillow' };
+    ['address','city','state','zip','purchasePrice','beds','baths',
+     'sqft','yearBuilt','taxes','hoa'].forEach(k => {
+      if (p.get(k)) data[k] = isNaN(p.get(k)) ? p.get(k) : +p.get(k);
+    });
+    navigator.clipboard.writeText(JSON.stringify(data)).catch(()=>{});
+    setTimeout(() => pasteZillow(), 300);
+  }
+  if (p.get('source') === 'airdna') {
+    const adr = +p.get('adr')||0, occ = +p.get('occ')||0, rev = +p.get('rev')||0;
+    if (adr||occ) setTimeout(() => applyAirDNAData(adr, occ, rev), 300);
+  }
+  // Clean URL without reloading
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  if(typeof Chart==='undefined'){
+    console.warn('Chart.js not loaded — charts unavailable (check internet connection)');
+  } else {
+    initCharts();
+  }
+  let loaded=false;
+  try{
+    const saved=localStorage.getItem('str_dashboard');
+    if(saved){loadValues(JSON.parse(saved));loaded=true;}
+  }catch(e){}
+  if(!loaded) loadValues(EXAMPLE);
+  checkURLParams();
+  calc();
+  // Update all slider tracks
+  g('airdnaModal').addEventListener('click', e => { if(e.target===g('airdnaModal')) closeAirDNAModal(); });
+  document.querySelectorAll('input[type=range]').forEach(el=>updateSliderTrack(el.id));
+});
+</script>
+</body>
+</html>
